@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Locwarp花朵許願池 🌸</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0fdf4; color: #333; margin: 0; padding: 0; padding-bottom: 60px; } 
+    
+    .bg-image {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: -1;
+      background-image: url('https://i.ibb.co/mFNRt8Pv/2026-05-17-214641.png'); 
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0.3; 
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+    h1 { color: #16a34a; text-align: center; margin-bottom: 5px; text-shadow: 0 0 12px rgba(255, 255, 255, 1); }
+    .subtitle { text-align: center; color: #4b5563; font-size: 0.9em; margin-top: 0; margin-bottom: 15px; font-weight: bold; text-shadow: 0 0 10px rgba(255, 255, 255, 1); line-height: 1.5; }
+    
+    /* 深紅色圓角警示框樣式與動畫效果 */
+    .warning-box {
+      background-color: #7f1d1d; 
+      color: #facc15; 
+      font-weight: bold;
+      font-size: 1.2em;
+      text-align: center;
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin: 0 auto 25px;
+      max-width: 800px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      border: 3px solid #b91c1c;
+      animation: alert-glow 1.5s infinite alternate;
+      line-height: 1.4;
+    }
+    @keyframes alert-glow {
+      0% { border-color: #b91c1c; box-shadow: 0 0 5px rgba(239, 68, 68, 0.5); }
+      100% { border-color: #f59e0b; box-shadow: 0 0 20px rgba(245, 158, 11, 0.8); }
+    }
+    
+    .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 25px; position: relative; } 
+    
+    .center-wrapper { max-width: 600px; margin: 0 auto; }
+
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 8px; font-weight: bold; } 
+    input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; font-size: 1em; } 
+    
+    .tutorial-group { display: flex; gap: 10px; margin-bottom: 20px; }
+    .btn-tutorial { 
+      flex: 1; display: flex; align-items: center; justify-content: center; 
+      text-decoration: none; background-color: #ffffff; color: #16a34a; 
+      border: 2px solid #16a34a; padding: 12px; border-radius: 8px; 
+      font-weight: bold; transition: all 0.2s; text-align: center; font-size: 15px;
+    }
+    .btn-tutorial:hover { background-color: #16a34a; color: white; }
+
+    .btn-submit { background-color: #16a34a; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; } 
+    .btn-submit:hover { background-color: #15803d; }
+    
+    .btn-planting { background-color: #f59e0b; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; width: 100%; transition: 0.2s; }
+    .btn-planting:hover { background-color: #d97706; }
+
+    .btn-done { background-color: #ef4444; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; width: 100%; }
+    .btn-done:hover { background-color: #dc2626; }
+    .btn-view { background-color: #3b82f6; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; width: 100%; }
+    .btn-view:hover { background-color: #2563eb; }
+    
+    .btn-edit { background-color: #6b7280; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: bold; width: 100%; margin-top: 15px; } 
+    .btn-edit:hover { background-color: #4b5563; }
+    
+    .btn-delete { background: none; border: none; cursor: pointer; font-size: 18px; padding: 0; opacity: 0.6; } 
+    .btn-delete:hover { opacity: 1; }
+    
+    .filter-group { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; background: #f9fafb; padding: 12px; border-radius: 8px; border: 1px solid #e5e7eb; max-width: 600px; margin: 0 auto 20px;} 
+    .btn-clear { background-color: #9ca3af; color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-clear:hover { background-color: #6b7280; }
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 25px; } 
+    .btn-page { background-color: #16a34a; color: white; border: none; padding: 10px 18px; border-radius: 6px; cursor: pointer; font-weight: bold; } 
+    .btn-page:disabled { background-color: #d1d5db; cursor: not-allowed; }
+    .page-info { font-weight: bold; color: #4b5563; font-size: 1.1em; } 
+
+    /* 網格獨立高度，防止拉扯 */
+    .wish-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px; 
+      align-items: start; 
+    }
+    @media (max-width: 1024px) { .wish-grid { grid-template-columns: repeat(2, 1fr); } } 
+    @media (max-width: 768px) { .wish-grid { grid-template-columns: 1fr; } } 
+
+    .wish-item { 
+      border-top: 5px solid #16a34a; 
+      background: #f9fafb; 
+      padding: 20px; 
+      border-radius: 8px; 
+      display: flex; 
+      flex-direction: column;
+      box-sizing: border-box;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
+      transition: all 0.3s;
+    }
+    .wish-item.planting { border-top-color: #f59e0b; background-color: #fffbeb; } 
+    .wish-item.completed { border-top-color: #3b82f6; opacity: 0.98; } 
+    
+    .wish-item p { margin: 8px 0; font-size: 1em; line-height: 1.5; } 
+    .wish-header { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 12px; }
+    .wish-header-bottom { display: flex; justify-content: space-between; width: 100%; align-items: center; margin-top: 6px; }
+    .flower-name { font-weight: bold; color: #b91c1c; font-size: 1.1em; } 
+    .time { font-size: 0.85em; color: #6b7280; }
+    
+    .action-area { width: 100%; margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 15px; } 
+
+    .farmer-details { margin-top: 15px; padding: 15px; background-color: #eff6ff; border-radius: 8px; border: 1px dashed #93c5fd; font-size: 0.95em; line-height: 1.5; display: none; } 
+    .coords-display { white-space: pre-wrap; word-break: break-all; margin: 0; background: #fff; padding: 10px; border-radius: 4px; border: 1px solid #bfdbfe; font-family: inherit; font-size: 1em; line-height: 1.6; } 
+
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-content { background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); } 
+
+    .footer-credit {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      font-size: 12px;
+      color: #4b5563;
+      background-color: rgba(255, 255, 255, 0.9);
+      padding: 8px 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      z-index: 1000;
+    }
+    .footer-credit a { color: #16a34a; text-decoration: none; font-weight: bold; }
+    .footer-credit a:hover { text-decoration: underline; }
+    
+    .planting-badge { color: #d97706; font-weight: bold; background: #fef3c7; padding: 6px 10px; border-radius: 4px; display: inline-block; margin: 5px 0; font-size: 0.95em; border: 1px dashed #fcd34d; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="bg-image"></div>
+
+  <div class="footer-credit">
+    此網站感謝 <a href="https://gemini.google.com/" target="_blank">gemini</a>、<a href="https://www.netlify.com/" target="_blank">netlify</a>、<a href="https://firebase.google.com/" target="_blank">firebase</a> 三位飛天小女警的努力
+  </div>
+
+  <div class="container">
+    <h1>🌸 Locwarp花朵許願池 🌸</h1>
+    <p class="subtitle">
+      此網頁僅供Locwarp種花社群使用，免費架設有流量上限<br>
+      一天最多接收三個願望（如不想占位可自行刪除）
+    </p>
+
+    <div class="warning-box">
+      ⚠️ 願望達成後皆需使用飛人自行收果，無飛人程式請不要許願 ⚠️
+    </div>
+
+    <div class="center-wrapper">
+      <div class="tutorial-group">
+        <a href="https://docs.google.com/presentation/d/1rQraPSXtA96o5uWok3Dyg7xiW3NieLZK3LkFP3kbjxo/edit?usp=sharing" target="_blank" class="btn-tutorial">📖 收果實教學</a>
+        <a href="https://docs.google.com/presentation/d/1Pk_IF4YikvJe74tNX1rBo7BIrbeVMoF-bWsYaDzGp4M/edit?usp=sharing" target="_blank" class="btn-tutorial">🧑‍🌾 如何成為花農</a>
+      </div>
+
+      <div class="card">
+        <h2>✨ 寫下你的願望</h2>
+        <form id="wishForm">
+          <div class="form-group">
+            <label for="nickname">你的社群暱稱：</label>
+            <input type="text" id="nickname" required placeholder="例如：拔草小精靈">
+          </div>
+          
+          <div class="form-group">
+            <label for="flowerType">想要的花朵種類：</label>
+            <input type="text" id="flowerType" required placeholder="例如：梅花、扶桑花、向日葵">
+          </div>
+
+          <div class="form-group">
+            <label for="flowerColor">花朵顏色：</label>
+            <select id="flowerColor" required>
+              <option value="" disabled selected>請選擇顏色</option>
+              <option value="紅">紅</option>
+              <option value="藍">藍</option>
+              <option value="黃">黃</option>
+              <option value="不拘">不拘</option>
+            </select>
+            <small style="color: #6b7280; display: block; margin-top: 6px; font-size: 0.85em; line-height: 1.4;">
+              假如填寫的花朵種類沒有選擇的顏色，花農會在社群標註提醒修改，請留意訊息
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label for="deletePassword">移除願望密碼 (必填)：</label>
+            <input type="password" id="deletePassword" required placeholder="設定密碼以便日後刪除">
+          </div>
+          <button type="submit" class="btn-submit">送出願望</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="text-align: center;">🧑‍🌾 種植許願池</h2>
+      
+      <div class="filter-group">
+        <label for="filterDate" style="margin: 0; min-width: 80px;">篩選日期：</label>
+        <input type="date" id="filterDate" style="margin: 0;">
+        <button id="clearFilterBtn" class="btn-clear">清除篩選</button>
+      </div>
+
+      <div id="wishList">
+        <p style="text-align: center; color: #666;">載入中...</p>
+      </div>
+
+      <div class="pagination" id="paginationControls">
+        <button id="prevPageBtn" class="btn-page">上一頁</button>
+        <span class="page-info" id="pageInfo">第 1 頁</span>
+        <button id="nextPageBtn" class="btn-page">下一頁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈出填寫資料視窗 -->
+  <div id="farmerModal" class="modal-overlay">
+    <div class="modal-content">
+      <h3 style="margin-top:0; color:#16a34a;">🧑‍🌾 填寫/編輯開花資訊</h3>
+      <input type="hidden" id="modalWishId">
+      <div class="form-group">
+        <label>日期：</label>
+        <input type="date" id="farmerDate" required>
+      </div>
+      <div class="form-group">
+        <label>首株時間：</label>
+        <input type="time" id="farmerTime" required>
+      </div>
+      
+      <!-- 指定收果花種選擇框 -->
+      <div class="form-group">
+        <label>指定收果花種：</label>
+        <select id="farmerHarvestMethod" required>
+          <option value="白花(櫻花)收">白花(櫻花)收</option>
+          <option value="任意花種收皆可">任意花種收皆可</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>座標：</label>
+        <textarea id="farmerCoords" rows="4" placeholder="可以輸入多行座標"></textarea>
+      </div>
+      <div style="display: flex; gap: 10px; margin-top: 15px;">
+        <button style="background-color: #9ca3af; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; flex: 1;" onclick="closeModal()">取消</button>
+        <button id="submitFarmerData" style="background-color: #16a34a; color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; flex: 1;">確認送出</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBIngTc_J2j8vyuSUInVgZiH2DN1s1Muu4",
+      authDomain: "locwarp-pikmin-flower.firebaseapp.com",
+      projectId: "locwarp-pikmin-flower",
+      storageBucket: "locwarp-pikmin-flower.firebasestorage.app",
+      messagingSenderId: "536248460909",
+      appId: "1:536248460909:web:c903bb76e959d99fa68164",
+      measurementId: "G-012K0TMQHR"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let allActiveWishes = []; 
+    let currentPage = 1;
+    const wishesPerPage = 9; 
+
+    document.getElementById('wishForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const todayStr = new Date().toDateString();
+      let wishesTodayCount = 0;
+      
+      allActiveWishes.forEach(wish => {
+        if (wish.timestamp) {
+          const wishDate = wish.timestamp.toDate();
+          if (wishDate.toDateString() === todayStr) {
+            wishesTodayCount++;
+          }
+        }
+      });
+
+      if (wishesTodayCount >= 3) {
+        alert('❌ 抱歉！今日許願名額（3名）已滿，請明天再來許願喔 🌸');
+        return; 
+      }
+
+      const nickname = document.getElementById('nickname').value;
+      const flowerType = document.getElementById('flowerType').value;
+      const flowerColor = document.getElementById('flowerColor').value;
+      const deletePassword = document.getElementById('deletePassword').value;
+
+      if (flowerType.includes('白')) {
+        alert('白色需要賭無法100%種出，請填寫其他顏色');
+        return; 
+      }
+
+      const flower = flowerColor === '不拘' ? `${flowerType} (顏色不拘)` : `${flowerColor}色${flowerType}`;
+      const now = new Date();
+
+      try {
+        await addDoc(collection(db, "wishes"), {
+          nickname, flower, deletePassword,
+          status: "pending", timestamp: now
+        });
+        alert('願望已送出！花農回報後24小時才會自動隱藏 🌸');
+        document.getElementById('wishForm').reset();
+      } catch (error) { alert('發生錯誤'); }
+    });
+
+    function renderWishes() {
+      const filterDateVal = document.getElementById('filterDate').value;
+      let filteredWishes = allActiveWishes;
+
+      if (filterDateVal) {
+        filteredWishes = allActiveWishes.filter(wish => {
+          if (!wish.timestamp) return false;
+          const wishDate = new Date(wish.timestamp.toDate());
+          const formattedDate = wishDate.getFullYear() + '-' + 
+                                String(wishDate.getMonth() + 1).padStart(2, '0') + '-' + 
+                                String(wishDate.getDate()).padStart(2, '0');
+          return formattedDate === filterDateVal;
+        });
+      }
+
+      const totalPages = Math.ceil(filteredWishes.length / wishesPerPage) || 1;
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIndex = (currentPage - 1) * wishesPerPage;
+      const paginatedWishes = filteredWishes.slice(startIndex, startIndex + wishesPerPage);
+
+      const wishListDiv = document.getElementById('wishList');
+      wishListDiv.innerHTML = '';
+
+      if (filteredWishes.length === 0) {
+        wishListDiv.className = ''; 
+        wishListDiv.innerHTML = '<p style="text-align: center; color: #666; padding: 20px;">找不到符合條件的願望！🎉</p>';
+      } else {
+        wishListDiv.className = 'wish-grid'; 
+        paginatedWishes.forEach(wish => {
+          const timeStr = wish.timestamp ? new Date(wish.timestamp.toDate()).toLocaleString() : '剛剛';
+          
+          const isDone = wish.status === "completed";
+          const isPlanting = wish.status === "planting";
+          const statusClass = isDone ? 'completed' : (isPlanting ? 'planting' : '');
+          
+          let statusDisplay = '';
+          if (isPlanting) {
+            statusDisplay = `<div class="planting-badge">🚜 已有花農認領，正在種植中...</div>`;
+          }
+
+          let actionButtons = '';
+          if (isDone) {
+            actionButtons = `<button class="btn-view" data-id="${wish.id}">查看資料</button>`;
+          } else if (isPlanting) {
+            actionButtons = `<button class="btn-done" data-id="${wish.id}" data-farmer="${wish.farmerId}">已種植，點選填入資料</button>`;
+          } else {
+            actionButtons = `<button class="btn-planting" data-id="${wish.id}">🧑‍🌾 我是花農，我要認領！</button>`;
+          }
+
+          wishListDiv.innerHTML += `
+            <div class="wish-item ${statusClass}">
+              <div class="wish-header">
+                <span>👤 <b>${wish.nickname}</b></span>
+                <div class="wish-header-bottom">
+                  <span class="time">${timeStr}</span>
+                  <button class="btn-delete" data-id="${wish.id}" data-pwd="${wish.deletePassword || ''}">🗑️</button>
+                </div>
+              </div>
+              <p>🌸 花朵：<span class="flower-name">${wish.flower}</span></p>
+              ${statusDisplay}
+              
+              <div class="action-area">
+                ${actionButtons}
+              </div>
+              ${isDone ? `
+                <div class="farmer-details" id="details-${wish.id}">
+                  <p>📅 日期：${wish.farmerDate}</p>
+                  <p>⏱️ 首株：${wish.farmerTime}</p>
+                  <p>🍒 收果：<b style="color: #2563eb;">${wish.farmerHarvestMethod || '白花(櫻花)收'}</b></p>
+                  <p>📍 座標：</p>
+                  <pre class="coords-display">${wish.farmerCoords || '無'}</pre>
+                  <button class="btn-edit" data-id="${wish.id}" data-farmer="${wish.farmerId || ''}">📝 編輯資料</button>
+                </div>
+              ` : ''}
+            </div>`;
+        });
+      }
+
+      document.getElementById('pageInfo').innerText = `第 ${currentPage} / ${totalPages} 頁`;
+      document.getElementById('prevPageBtn').disabled = currentPage === 1;
+      document.getElementById('nextPageBtn').disabled = currentPage === totalPages || filteredWishes.length === 0;
+    }
+
+    const q = query(collection(db, "wishes"), orderBy("timestamp", "desc"));
+    onSnapshot(q, (snapshot) => {
+      allActiveWishes = []; 
+      snapshot.forEach((docSnap) => {
+        const wish = docSnap.data();
+        wish.id = docSnap.id; 
+        
+        if (wish.expireAt && new Date() > wish.expireAt.toDate()) return; 
+        
+        allActiveWishes.push(wish);
+      });
+      renderWishes();
+    });
+
+    document.getElementById('filterDate').addEventListener('change', () => {
+      currentPage = 1; 
+      renderWishes();
+    });
+
+    document.getElementById('clearFilterBtn').addEventListener('click', () => {
+      document.getElementById('filterDate').value = '';
+      currentPage = 1;
+      renderWishes();
+    });
+
+    document.getElementById('prevPageBtn').addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderWishes();
+      }
+    });
+
+    document.getElementById('nextPageBtn').addEventListener('click', () => {
+      currentPage++;
+      renderWishes();
+    });
+
+    document.getElementById('wishList').addEventListener('click', async (e) => {
+      const id = e.target.getAttribute('data-id');
+      
+      if (e.target.classList.contains('btn-delete')) {
+        const pwd = e.target.getAttribute('data-pwd');
+        const input = prompt("輸入刪除密碼：");
+        if (input === null) return; 
+        if (input === pwd) {
+          if (confirm("確定刪除？")) {
+            try { await deleteDoc(doc(db, "wishes", id)); } 
+            catch (error) { alert("刪除失敗"); }
+          }
+        } else { alert("❌ 密碼錯誤！"); }
+      }
+
+      if (e.target.classList.contains('btn-planting')) {
+        const farmerId = prompt("請輸入您的社群暱稱 (將作為花農ID登記)：\n注意：之後回報資料需輸入此ID核銷！");
+        if (!farmerId) return; 
+        
+        try {
+          await updateDoc(doc(db, "wishes", id), {
+            status: "planting",
+            farmerId: farmerId 
+          });
+        } catch (error) {
+          alert("接單失敗，請稍後再試。");
+        }
+      }
+      
+      if (e.target.classList.contains('btn-done')) {
+        const expectedFarmer = e.target.getAttribute('data-farmer');
+        if (expectedFarmer) {
+          const inputId = prompt("請輸入當初登記的「花農ID」來解鎖表單：");
+          if (inputId === null) return;
+          if (inputId !== expectedFarmer) {
+            alert("❌ 花農ID輸入錯誤，無法回報資料！");
+            return;
+          }
+        }
+
+        document.getElementById('modalWishId').value = id;
+        const now = new Date();
+        document.getElementById('farmerDate').value = now.toISOString().split('T')[0];
+        document.getElementById('farmerTime').value = now.toTimeString().substring(0,5);
+        document.getElementById('farmerHarvestMethod').value = '白花(櫻花)收'; 
+        document.getElementById('farmerCoords').value = '';
+        document.getElementById('farmerModal').style.display = 'flex';
+      }
+      
+      if (e.target.classList.contains('btn-edit')) {
+        const expectedFarmer = e.target.getAttribute('data-farmer');
+        if (expectedFarmer) {
+          const inputId = prompt("請輸入當初登記的「花農ID」來解鎖修改權限：");
+          if (inputId === null) return;
+          if (inputId !== expectedFarmer) {
+            alert("❌ 花農ID輸入錯誤，無法修改資料！");
+            return;
+          }
+        }
+
+        document.getElementById('modalWishId').value = id;
+        const targetWish = allActiveWishes.find(w => w.id === id);
+        if(targetWish){
+          document.getElementById('farmerDate').value = targetWish.farmerDate || '';
+          document.getElementById('farmerTime').value = targetWish.farmerTime || '';
+          document.getElementById('farmerHarvestMethod').value = targetWish.farmerHarvestMethod || '白花(櫻花)收';
+          document.getElementById('farmerCoords').value = targetWish.farmerCoords || '';
+        }
+        document.getElementById('farmerModal').style.display = 'flex';
+      }
+      
+      if (e.target.classList.contains('btn-view')) {
+        const div = document.getElementById(`details-${id}`);
+        div.style.display = div.style.display === 'block' ? 'none' : 'block';
+      }
+    });
+
+    window.closeModal = () => document.getElementById('farmerModal').style.display = 'none';
+    
+    document.getElementById('submitFarmerData').addEventListener('click', async () => {
+      const id = document.getElementById('modalWishId').value;
+      const date = document.getElementById('farmerDate').value;
+      const time = document.getElementById('farmerTime').value;
+      const harvestMethod = document.getElementById('farmerHarvestMethod').value;
+      const coords = document.getElementById('farmerCoords').value;
+      if (!date || !time) { alert("請填寫日期與時間"); return; }
+      
+      try {
+        closeModal();
+        const now = new Date();
+        const expireDate = new Date(now.getTime() + (1 * 24 * 60 * 60 * 1000));
+        
+        await updateDoc(doc(db, "wishes", id), { 
+          status: "completed", 
+          farmerDate: date, 
+          farmerTime: time, 
+          farmerHarvestMethod: harvestMethod, 
+          farmerCoords: coords,
+          expireAt: expireDate 
+        });
+      } catch (e) { alert('更新失敗'); }
+    });
+  </script>
+</body>
+</html>
